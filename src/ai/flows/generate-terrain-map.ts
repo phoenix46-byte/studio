@@ -25,13 +25,6 @@ export async function generateTerrainMap(input: GenerateTerrainMapInput): Promis
   return generateTerrainMapFlow(input);
 }
 
-const generateTerrainMapPrompt = ai.definePrompt({
-  name: 'generateTerrainMapPrompt',
-  input: {schema: GenerateTerrainMapInputSchema},
-  output: {schema: GenerateTerrainMapOutputSchema},
-  prompt: `Generate a 2D futuristic terrain map based on the following description: {{{prompt}}}. Return the image as a data URI. The data URI must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.`, // keep the backslashes, they are needed for escaping the single quotes
-});
-
 const generateTerrainMapFlow = ai.defineFlow(
   {
     name: 'generateTerrainMapFlow',
@@ -43,7 +36,7 @@ const generateTerrainMapFlow = ai.defineFlow(
       // IMPORTANT: ONLY the googleai/gemini-2.0-flash-preview-image-generation model is able to generate images. You MUST use exactly this model to generate images.
       model: 'googleai/gemini-2.0-flash-preview-image-generation',
 
-      prompt: input.prompt,
+      prompt: `A 2D top-down map for a futuristic game. Style: ${input.prompt}`,
 
       config: {
         responseModalities: ['TEXT', 'IMAGE'], // MUST provide both TEXT and IMAGE, IMAGE only won't work
