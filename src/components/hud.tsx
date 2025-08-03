@@ -1,12 +1,7 @@
 "use client";
 
-import {
-  Heart,
-  MessageSquare,
-  Shell,
-  Send,
-  Triangle,
-} from "lucide-react";
+import React, { useState, useCallback } from "react";
+import { Heart, MessageSquare, Shell, Send, Triangle, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -20,8 +15,45 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
+import { handleGenerateChat } from "@/app/actions";
+import { ScrollArea } from "./ui/scroll-area";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+
+interface ChatMessage {
+  sender: string;
+  message: string;
+}
 
 export function Hud() {
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [isChatLoading, setIsChatLoading] = useState(false);
+  const { toast } = useToast();
+
+  const fetchChatMessages = useCallback(async () => {
+    if (chatMessages.length > 0) return; // Don't re-fetch if we already have messages
+    setIsChatLoading(true);
+    const result = await handleGenerateChat();
+    if (result.success && result.data) {
+      setChatMessages(result.data.messages);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Error fetching chat",
+        description: result.error || "Could not generate team chat.",
+      });
+    }
+    setIsChatLoading(false);
+  }, [chatMessages.length, toast]);
+
+  const handleChatOpenChange = (open: boolean) => {
+    setIsChatOpen(open);
+    if (open) {
+      fetchChatMessages();
+    }
+  };
+
   return (
     <>
       <div className="absolute top-4 left-4 right-4 flex justify-between items-start z-20">
@@ -39,7 +71,7 @@ export function Hud() {
 
         {/* Mini-map and Chat */}
         <div className="flex items-center gap-4">
-          <Dialog>
+          <Dialog open={isChatOpen} onOpenChange={handleChatOpenChange}>
             <DialogTrigger asChild>
               <Button
                 variant="ghost"
@@ -59,12 +91,34 @@ export function Hud() {
                   Communicate with your fellow AstroWarriors.
                 </DialogDescription>
               </DialogHeader>
-              <div className="flex flex-col gap-4 py-4 h-64 overflow-y-auto pr-2">
-                <div className="text-center text-muted-foreground p-4">
-                    <MessageSquare className="mx-auto h-12 w-12" />
-                    <p>Chat is currently offline.</p>
+              <ScrollArea className="h-64 pr-4">
+                <div className="flex flex-col gap-4 py-4">
+                  {isChatLoading ? (
+                    <div className="flex items-center justify-center h-full text-muted-foreground">
+                      <Loader2 className="w-8 h-8 animate-spin" />
+                      <p className="ml-2">Generating chat...</p>
+                    </div>
+                  ) : (
+                    chatMessages.map((msg, index) => (
+                      <div key={index} className="flex items-start gap-3">
+                        <Avatar className="w-8 h-8">
+                          <AvatarFallback>{msg.sender.substring(0, 2)}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1">
+                          <p className="font-bold text-primary/90 text-sm">{msg.sender}</p>
+                          <p className="text-sm text-foreground/90">{msg.message}</p>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                  {!isChatLoading && chatMessages.length === 0 && (
+                     <div className="text-center text-muted-foreground p-4">
+                        <MessageSquare className="mx-auto h-12 w-12" />
+                        <p>Chat is currently offline.</p>
+                     </div>
+                  )}
                 </div>
-              </div>
+              </ScrollArea>
               <DialogFooter>
                 <div className="w-full flex items-center gap-2">
                   <Input
