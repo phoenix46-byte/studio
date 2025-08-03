@@ -2,6 +2,7 @@
 "use server";
 
 import { generateTerrainMap } from "@/ai/flows/generate-terrain-map";
+import { generateCharacter } from "@/ai/flows/generate-character";
 
 export async function handleGenerateMap(prompt: string) {
   try {
@@ -17,3 +18,18 @@ export async function handleGenerateMap(prompt: string) {
     };
   }
 }
+
+export async function handleGenerateCharacter(prompt: string) {
+    try {
+      const result = await generateCharacter({ prompt });
+      return { success: true, data: result };
+    } catch (error) {
+      console.error(error);
+      const errorMessage =
+        error instanceof Error ? error.message : "An unknown error occurred.";
+      return {
+        success: false,
+        error: `Failed to generate character. ${errorMessage}`,
+      };
+    }
+  }
