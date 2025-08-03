@@ -6,7 +6,6 @@ import {
   Shell,
   Send,
   Triangle,
-  Loader2,
 } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -21,31 +20,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import { useEffect, useState } from "react";
-import { handleGenerateChat } from "@/app/actions";
-import type { ChatMessage } from "@/ai/flows/generate-chat-messages";
-import { Skeleton } from "./ui/skeleton";
 
 export function Hud() {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
-
-  useEffect(() => {
-    if (isOpen && messages.length === 0) {
-      setIsLoading(true);
-      handleGenerateChat().then((result) => {
-        if (result.success && result.data) {
-          setMessages(result.data.messages);
-        } else {
-          console.error("Failed to fetch chat messages:", result.error);
-        }
-        setIsLoading(false);
-      });
-    }
-  }, [isOpen, messages.length]);
-
   return (
     <>
       <div className="absolute top-4 left-4 right-4 flex justify-between items-start z-20">
@@ -63,7 +39,7 @@ export function Hud() {
 
         {/* Mini-map and Chat */}
         <div className="flex items-center gap-4">
-          <Dialog open={isOpen} onOpenChange={setIsOpen}>
+          <Dialog>
             <DialogTrigger asChild>
               <Button
                 variant="ghost"
@@ -84,50 +60,10 @@ export function Hud() {
                 </DialogDescription>
               </DialogHeader>
               <div className="flex flex-col gap-4 py-4 h-64 overflow-y-auto pr-2">
-                {isLoading ? (
-                  <div className="flex flex-col gap-4">
-                    <div className="flex items-start gap-2">
-                      <Skeleton className="w-10 h-10 rounded-full" />
-                      <div className="flex-1 space-y-2">
-                        <Skeleton className="h-4 w-1/4" />
-                        <Skeleton className="h-4 w-3/4" />
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-2 flex-row-reverse">
-                      <Skeleton className="w-10 h-10 rounded-full" />
-                      <div className="flex-1 space-y-2 items-end flex flex-col">
-                        <Skeleton className="h-4 w-1/4" />
-                        <Skeleton className="h-4 w-3/4" />
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  messages.map((msg, index) => (
-                    <div
-                      key={index}
-                      className={`flex items-start gap-2 ${
-                        msg.sender === "You" ? "flex-row-reverse" : ""
-                      }`}
-                    >
-                      <Avatar>
-                        <AvatarImage src={`https://placehold.co/40x40.png?text=${msg.sender.charAt(0)}`} data-ai-hint={`${msg.sender === "You" ? "male" : "female"} avatar`} />
-                        <AvatarFallback>
-                          {msg.sender.charAt(0)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div
-                        className={`flex-1 p-3 rounded-lg ${
-                          msg.sender === "You"
-                            ? "bg-primary/20 text-right"
-                            : "bg-muted/50"
-                        }`}
-                      >
-                        <p className="font-bold text-primary">{msg.sender}</p>
-                        <p>{msg.message}</p>
-                      </div>
-                    </div>
-                  ))
-                )}
+                <div className="text-center text-muted-foreground p-4">
+                    <MessageSquare className="mx-auto h-12 w-12" />
+                    <p>Chat is currently offline.</p>
+                </div>
               </div>
               <DialogFooter>
                 <div className="w-full flex items-center gap-2">
@@ -135,11 +71,13 @@ export function Hud() {
                     id="message"
                     placeholder="Type a message..."
                     className="flex-1"
+                    disabled
                   />
                   <Button
                     type="submit"
                     size="icon"
                     className="bg-primary hover:bg-primary/90"
+                    disabled
                   >
                     <Send className="h-4 w-4" />
                     <span className="sr-only">Send</span>
