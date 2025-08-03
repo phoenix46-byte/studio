@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -43,7 +44,11 @@ const formSchema = z.object({
 const defaultPrompt =
   "A top-down 2D map of a futuristic alien planet with crystal mountains, glowing rivers, and abandoned high-tech outposts.";
 
-export function MapGenerator() {
+interface MapGeneratorProps {
+  onMapGenerated: (mapDataUri: string) => void;
+}
+
+export function MapGenerator({ onMapGenerated }: MapGeneratorProps) {
   const [generatedMap, setGeneratedMap] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -63,6 +68,7 @@ export function MapGenerator() {
 
     if (result.success && result.data?.mapDataUri) {
       setGeneratedMap(result.data.mapDataUri);
+      onMapGenerated(result.data.mapDataUri);
       toast({
         title: "Map Generated!",
         description: "Your new battlefield is ready.",

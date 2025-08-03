@@ -1,14 +1,19 @@
+
 import Image from "next/image";
 import { ActionButtons } from "./action-buttons";
 import { Hud } from "./hud";
 import { Joystick } from "./joystick";
 
-export function GameUI() {
+interface GameUIProps {
+  generatedMap: string | null;
+}
+
+export function GameUI({ generatedMap }: GameUIProps) {
   return (
     <div className="relative w-full aspect-[16/9] rounded-xl shadow-2xl overflow-hidden ring-2 ring-primary/50 bg-background">
       <Image
-        src="https://placehold.co/1280x720.png"
-        alt="Rocky terrain background"
+        src={generatedMap || "https://placehold.co/1280x720.png"}
+        alt="Game background"
         data-ai-hint="rocky terrain futuristic"
         fill
         className="object-cover z-0"

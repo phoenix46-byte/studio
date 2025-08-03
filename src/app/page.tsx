@@ -1,7 +1,17 @@
+
+"use client";
+
+import { useState } from "react";
 import { GameUI } from "@/components/game-ui";
 import { MapGenerator } from "@/components/map-generator";
 
 export default function Home() {
+  const [generatedMap, setGeneratedMap] = useState<string | null>(null);
+
+  const handleMapGenerated = (mapDataUri: string) => {
+    setGeneratedMap(mapDataUri);
+  };
+
   return (
     <main className="min-h-screen bg-background text-foreground overflow-x-hidden">
       <div className="container mx-auto px-4 py-8">
@@ -16,10 +26,10 @@ export default function Home() {
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
           <section className="lg:col-span-2">
-            <MapGenerator />
+            <MapGenerator onMapGenerated={handleMapGenerated} />
           </section>
           <section className="lg:col-span-3 flex items-center justify-center">
-            <GameUI />
+            <GameUI generatedMap={generatedMap} />
           </section>
         </div>
       </div>
