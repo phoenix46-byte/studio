@@ -3,6 +3,7 @@
 
 import { generateTerrainMap } from "@/ai/flows/generate-terrain-map";
 import { generateCharacter } from "@/ai/flows/generate-character";
+import { generateChatMessages } from "@/ai/flows/generate-chat-messages";
 
 export async function handleGenerateMap(prompt: string) {
   try {
@@ -33,3 +34,18 @@ export async function handleGenerateCharacter(prompt: string) {
       };
     }
   }
+
+export async function handleGenerateChat() {
+    try {
+        const result = await generateChatMessages();
+        return { success: true, data: result };
+    } catch (error) {
+        console.error(error);
+        const errorMessage =
+        error instanceof Error ? error.message : "An unknown error occurred.";
+        return {
+        success: false,
+        error: `Failed to generate chat messages. ${errorMessage}`,
+        };
+    }
+}
