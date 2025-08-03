@@ -1,3 +1,28 @@
+import { GameUI } from "@/components/game-ui";
+import { MapGenerator } from "@/components/map-generator";
+
 export default function Home() {
-  return <></>;
+  return (
+    <main className="min-h-screen bg-background text-foreground overflow-x-hidden">
+      <div className="container mx-auto px-4 py-8">
+        <header className="text-center mb-8">
+          <h1 className="text-4xl md:text-6xl font-headline font-bold text-primary tracking-wide animate-fade-in-down">
+            AstroWarriors
+          </h1>
+          <p className="mt-2 text-lg text-muted-foreground font-body">
+            Design your battlefield. Conquer the cosmos.
+          </p>
+        </header>
+
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
+          <section className="lg:col-span-2">
+            <MapGenerator />
+          </section>
+          <section className="lg:col-span-3 flex items-center justify-center">
+            <GameUI />
+          </section>
+        </div>
+      </div>
+    </main>
+  );
 }
