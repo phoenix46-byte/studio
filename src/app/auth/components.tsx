@@ -84,6 +84,10 @@ export function AuthForm() {
     }
   };
 
+  if (!isClient) {
+    return null;
+  }
+
   return (
     <div className="grid gap-6">
       <Form {...form}>
@@ -128,11 +132,11 @@ export function AuthForm() {
                 </FormItem>
               )}
             />
-            <Button disabled={isLoading || !isClient} className="bg-primary hover:bg-primary/90">
+            <Button disabled={isLoading} className="bg-primary hover:bg-primary/90">
               {isLoading && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              {isClient && (isSignUp ? "Sign Up" : "Sign In")}
+              {isSignUp ? "Sign Up" : "Sign In"}
             </Button>
           </div>
         </form>
@@ -142,19 +146,17 @@ export function AuthForm() {
           <span className="w-full border-t" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-           {isClient && (
             <span className="bg-background px-2 text-muted-foreground">
               {isSignUp ? "Already have an account?" : "Don't have an account?"}
             </span>
-           )}
         </div>
       </div>
       <Button
         variant="outline"
         onClick={() => setIsSignUp(!isSignUp)}
-        disabled={isLoading || !isClient}
+        disabled={isLoading}
       >
-        {isClient && (isSignUp ? "Sign In" : "Sign Up")}
+        {isSignUp ? "Sign In" : "Sign Up"}
       </Button>
     </div>
   );
