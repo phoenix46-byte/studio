@@ -36,6 +36,14 @@ export function AuthForm() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
   const [isSignUp, setIsSignUp] = React.useState(false);
+  
+  // To prevent hydration mismatch, we ensure the component is mounted on the client
+  // before rendering content that depends on client-side state.
+  const [isClient, setIsClient] = React.useState(false);
+  React.useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   const form = useForm<UserAuthFormValues>({
     resolver: zodResolver(authSchema),
@@ -120,11 +128,11 @@ export function AuthForm() {
                 </FormItem>
               )}
             />
-            <Button disabled={isLoading} className="bg-primary hover:bg-primary/90">
+            <Button disabled={isLoading || !isClient} className="bg-primary hover:bg-primary/90">
               {isLoading && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               )}
-              {isSignUp ? "Sign Up" : "Sign In"}
+              {isClient && (isSignUp ? "Sign Up" : "Sign In")}
             </Button>
           </div>
         </form>
@@ -134,17 +142,19 @@ export function AuthForm() {
           <span className="w-full border-t" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-background px-2 text-muted-foreground">
-            {isSignUp ? "Already have an account?" : "Don't have an account?"}
-          </span>
+           {isClient && (
+            <span className="bg-background px-2 text-muted-foreground">
+              {isSignUp ? "Already have an account?" : "Don't have an account?"}
+            </span>
+           )}
         </div>
       </div>
       <Button
         variant="outline"
         onClick={() => setIsSignUp(!isSignUp)}
-        disabled={isLoading}
+        disabled={isLoading || !isClient}
       >
-        {isSignUp ? "Sign In" : "Sign Up"}
+        {isClient && (isSignUp ? "Sign In" : "Sign Up")}
       </Button>
     </div>
   );
